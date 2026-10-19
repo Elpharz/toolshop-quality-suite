@@ -10,3 +10,6 @@ node_modules/
 *.log
 .DS_Store
 /all-blob-reports/
+
+# Disposable Toolshop environment (upstream Compose file fetched at a pinned commit; never committed)
+/.toolshop/

@@ -1,0 +1,66 @@
+name: Tests on disposable Toolshop (Docker Compose)
+
+# Runs the suite against a throwaway Toolshop started on the runner from the upstream
+# prebuilt images (Compose file fetched at a pinned commit, see scripts/toolshop-env.sh).
+# No shared demo, no Cloudflare, a freshly seeded database every run. The public-demo job in
+# ci.yml stays as the fallback.
+on:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: local-env-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  BASE_URL: http://localhost:4200
+  API_URL: http://localhost:8091
+  # Seeded demo account from the upstream database seeder (public, not a secret).
+  CUSTOMER_EMAIL: customer@practicesoftwaretesting.com
+  CUSTOMER_PASSWORD: welcome01
+
+jobs:
+  compose-tests:
+    name: API + UI tests on local Toolshop
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: lts/*
+          cache: npm
+      - run: npm ci
+      - name: Self-test the environment script (offline, stubbed)
+        run: bash scripts/test/toolshop-env.test.sh
+      - name: Start, seed and wait for Toolshop
+        run: scripts/toolshop-env.sh up
+      - name: Install Playwright Chromium
+        run: npx playwright install --with-deps chromium
+      - name: Run API and UI tests against localhost
+        run: npx playwright test
+        env:
+          REPORT_NAME: local-env
+      - name: Toolshop container logs (on failure)
+        if: ${{ failure() }}
+        run: scripts/toolshop-env.sh logs
+      - name: Upload HTML report
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: playwright-report-local-env
+          path: playwright-report/
+          retention-days: 14
+      - name: Upload JUnit, traces and videos
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: test-results-local-env
+          path: test-results/
+          retention-days: 14
+      - name: Tear down Toolshop
+        if: ${{ always() }}
+        run: scripts/toolshop-env.sh down
