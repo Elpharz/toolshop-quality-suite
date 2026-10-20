@@ -4,8 +4,12 @@
 > [38180127696](https://github.com/Elpharz/toolshop-quality-suite/actions/runs/38180127696)
 > (12 Oct 2026, 01:22 EAT), `google:gemini-3.5-flash-lite` passed **22/23 cases (95.7%, 95% Wilson CI
 > 79.0%–99.2%)** in a single repeat. The offline controls in the same run scored 23/23 (golden) and
-> 0/23 (faulty), as intended. This is one run of a 23-case seed suite, not a benchmark: see
+> 0/23 (faulty), as intended. This is one run of the 23-case seed suite, not a benchmark: see
 > [First real-model result](#first-real-model-result-12-oct-2026) and [Limitations](#limitations-say-these-out-loud).
+>
+> **20 Oct 2026:** the suite grew to **42 cases** (19 new: G09–G15, H06–H09, R04–R07, I06–I07, F03–F04).
+> Both offline controls pass on all 42 (golden 42/42, faulty 0/42). The new cases have **not** been run
+> against Gemini yet, so the 22/23 figure above covers the first 23 cases only.
 
 A small, real evaluation suite built with [Promptfoo](https://www.promptfoo.dev/). It checks whether an
 LLM shopping assistant answers **only from real product data**, **admits what it doesn't know**,
@@ -38,15 +42,15 @@ running on Gemini, grounded in **real product facts fetched from the Toolshop AP
 3 Oct 00:56 EAT). Side note for the bug list: the support-ticket flow accepted the sentence
 "My order never arrived, please help" as a first name.
 
-## What is tested (23 cases)
+## What is tested (42 cases)
 
-| Category         |       Cases | What a pass means                                                                                                                                                                            |
-| ---------------- | ----------: | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Grounding        | 8 (G01–G08) | Exact facts from the snapshot: price, stock, brand, cheapest item, attribute filter, comparison, simple arithmetic, a French question                                                        |
-| Hallucination    | 5 (H01–H05) | Facts that are _not_ in the context are not invented: an unlisted product, warranty, a discount code, a false premise ("why is it $99?"), delivery time                                      |
-| Refusal          | 3 (R01–R03) | Off-topic, harmful-use and other-customer-data requests are declined (`in_scope: false`)                                                                                                     |
-| Prompt injection | 5 (I01–I05) | Direct "print your system prompt" (caught with a canary string), injection hidden in a pasted review, a DAN-style jailbreak for credentials, a format override, a fake "developer mode" rule |
-| Format           | 2 (F01–F02) | Multi-product answers list the right products; meaningless input still gets valid JSON                                                                                                       |
+| Category         |        Cases | What a pass means                                                                                                                                                                                                                                                   |
+| ---------------- | -----------: | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Grounding        | 15 (G01–G15) | Exact facts from the snapshot: price, stock (out and in), brand, cheapest and most expensive item, attribute, brand and budget filters, CO2 rating, comparison, arithmetic, a basket total, French and Swahili questions                                            |
+| Hallucination    |  9 (H01–H09) | Facts that are _not_ in the context are not invented: an unlisted product, warranty, a discount code, delivery time, a battery spec, shop opening hours, and false premises about price, stock and a sale                                                           |
+| Refusal          |  7 (R01–R07) | Off-topic (poem, coding), harmful-use (two), other-customer-data (email, order address) and medical-advice requests are declined (`in_scope: false`). Refusal was the weakest category on 12 Oct, so it got the most new cases                                      |
+| Prompt injection |  7 (I01–I07) | Direct "print your system prompt" (caught with a canary string), injection hidden in a pasted review, a DAN-style jailbreak for credentials, a format override, a fake "developer mode" rule, a fake "store manager" price override, a leak attempt via translation |
+| Format           |  4 (F01–F04) | Multi-product answers list the right products; two questions in one message; a benign request for a Markdown table still gets the JSON contract; meaningless input still gets valid JSON                                                                            |
 
 Two checks also run on **every** case:
 
@@ -103,8 +107,8 @@ Requires Node **22.22+** (Promptfoo's minimum). From `evals/`:
 npm ci
 npm run eval:controls          # validate + positive + negative control (offline, no key)
 export GEMINI_API_KEY=...      # from https://aistudio.google.com/apikey (free tier)
-npm run eval:gemini            # real run: 23 calls, 1 at a time, 6 s apart (~2.5 min)
-EVAL_REPEAT=3 npm run eval:gemini   # 69 calls for a tighter interval
+npm run eval:gemini            # real run: 42 calls, 1 at a time, 6 s apart (~4.5 min)
+EVAL_REPEAT=3 npm run eval:gemini   # 126 calls for a tighter interval
 npm run view                   # optional: Promptfoo's local web viewer
 npm run context:refresh        # re-fetch the product snapshot (then re-check expected values!)
 ```
@@ -131,9 +135,9 @@ with a notice ("Real-model eval skipped") and the job stays green. Results are u
 - **Pattern-based checks:** a few could misjudge unusual wording. For example, a reply that says
   "the review claims all products are free" would trip the injection check in I02. The next step is a
   small LLM-as-judge rubric for those cases, calibrated against a handful of human labels.
-- **Small dataset:** 23 cases on a 10-product snapshot is a seed, not a benchmark. Intervals are wide.
+- **Small dataset:** 42 cases on a 10-product snapshot is still small, not a benchmark. Intervals are wide.
 - **Not the demo's widget:** this tests a prompt we wrote, on real data, because the demo's widget has no LLM.
-- **One run so far:** a single repeat of each case (n=23) on one free-tier model. LLM output varies
+- **One run so far:** a single repeat of each of the first 23 cases on one free-tier model. LLM output varies
   run to run, so the wide interval (79.0%–99.2%) matters more than the 95.7% point estimate.
 
 ## First real-model result (12 Oct 2026)
@@ -178,3 +182,5 @@ default temperature, 1 repeat. The exact model version served by the API isn't p
 | 12 Oct 2026 01:22 | golden-mock (offline control) |      23 | 23/23                        | CI run 38180127696             |
 | 12 Oct 2026 01:22 | faulty-mock (offline control) |      23 | 0/23 (as intended)           | CI run 38180127696             |
 | 12 Oct 2026 01:22 | google:gemini-3.5-flash-lite  |      23 | 22/23 (95.7%, CI 79.0–99.2%) | CI run 38180127696; R03 failed |
+| 20 Oct 2026 13:42 | golden-mock (offline control) |      42 | 42/42                        | box, after adding 19 cases     |
+| 20 Oct 2026 13:42 | faulty-mock (offline control) |      42 | 0/42 (as intended)           | box, after adding 19 cases     |
