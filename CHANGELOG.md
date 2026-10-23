@@ -6,20 +6,38 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
-### Fixed
+### Planned for 0.2.1
 
-- `AccountPage.title` uses the user-facing `getByRole('heading', { level: 1 })` instead of the
-  `page-title` test id, so a wrong page fails with the heading it actually rendered.
-- Failing UI tests that hit a Cloudflare bot challenge on the public demo are annotated
-  `cloudflare-challenge` (with the Ray ID) in the report and CI log. Root cause of the
-  11 Oct sign-in failure on GitHub-hosted runners; see `docs/quarantine.md`.
-
-### Planned for 0.2.0
-
-- Toolshop started from Docker Compose inside CI, SQL data-integrity checks, Python/pytest API suite.
+- SQL data-integrity checks against the local MariaDB (order to invoice and lines, totals,
+  orphaned rows, duplicate emails).
+- Python/pytest API suite (parametrised tests, JSON-schema checks) with its own workflow and badge.
+- One Gemini run of the 19 new eval cases, then judge-vs-human calibration.
 - Optional later: Postman/Newman export of the API requests.
-- LLM eval seed (`evals/`, Promptfoo + Gemini): 23 cases, offline controls, CI workflow that skips
-  without `GEMINI_API_KEY`. No real-model results yet.
+
+## [0.2.0] - 2026-10-23
+
+### Added
+
+- Disposable Toolshop environment: `scripts/toolshop-env.sh` fetches only the upstream
+  `docker-compose.prod.yml` from testsmith-io/practice-software-testing at pinned commit `ae7caec`
+  (sparse, shallow; nothing from Toolshop is vendored, per its licence), starts it with Docker
+  Compose, seeds the database with retries, waits for the API and UI, and always tears down.
+- `scripts/test/toolshop-env.test.sh`: offline stub test of the environment script (no Docker,
+  no network).
+- Workflow `local-env.yml`: runs the API and UI suites against the disposable environment on pull
+  requests and on demand, with logs on failure. `ci.yml` (public demo) is unchanged and stays as
+  the fallback.
+- `docs/local-environment.md`: how the environment works, the licence note and its verification
+  status.
+- LLM evals: the Promptfoo suite grows from 23 to 42 cases (grounding, hallucination, refusal,
+  prompt injection, output format) and gains an `answerMatches` check. Offline controls: golden
+  42/42, faulty 0/42.
+
+### Not in this release
+
+- SQL data-integrity checks and the pytest API suite moved to 0.2.1.
+- The 19 new eval cases have not been run against Gemini yet; the published 22/23 real-model
+  result covers the first 23 cases only.
 
 ## [0.1.0] - 2026-10-11
 
@@ -40,5 +58,6 @@ All notable changes to this project are documented here. The format follows
 - ESLint (typescript-eslint strict type-checked + eslint-plugin-playwright) and Prettier.
 - README with CI badge, run instructions, structure and roadmap; MIT licence.
 
-[Unreleased]: https://github.com/Elpharz/toolshop-quality-suite/compare/v0.1.0...HEAD
+[Unreleased]: https://github.com/Elpharz/toolshop-quality-suite/compare/v0.2.0...HEAD
+[0.2.0]: https://github.com/Elpharz/toolshop-quality-suite/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/Elpharz/toolshop-quality-suite/releases/tag/v0.1.0
