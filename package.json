@@ -12,7 +12,8 @@
     "lint": "eslint .",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "check": "npm run typecheck && npm run lint && npm run format:check"
+    "check": "npm run typecheck && npm run lint && npm run format:check",
+    "sql:controls": "python3 sql/run_checks.py --controls"
   },
   "author": "Peter Mugisha",
   "license": "MIT",
