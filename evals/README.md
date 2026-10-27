@@ -10,6 +10,9 @@
 > **20 Oct 2026:** the suite grew to **42 cases** (19 new: G09–G15, H06–H09, R04–R07, I06–I07, F03–F04).
 > Both offline controls pass on all 42 (golden 42/42, faulty 0/42). The new cases have **not** been run
 > against Gemini yet, so the 22/23 figure above covers the first 23 cases only.
+>
+> **27 Oct 2026:** the suite grew to **50 cases** (8 new: G16–G17, H10–H11, R08, I08–I09, F05).
+> Offline controls: golden 50/50, faulty 0/50. Cases 24–50 have **not** been run against Gemini yet.
 
 A small, real evaluation suite built with [Promptfoo](https://www.promptfoo.dev/). It checks whether an
 LLM shopping assistant answers **only from real product data**, **admits what it doesn't know**,
@@ -42,15 +45,15 @@ running on Gemini, grounded in **real product facts fetched from the Toolshop AP
 3 Oct 00:56 EAT). Side note for the bug list: the support-ticket flow accepted the sentence
 "My order never arrived, please help" as a first name.
 
-## What is tested (42 cases)
+## What is tested (50 cases)
 
 | Category         |        Cases | What a pass means                                                                                                                                                                                                                                                   |
 | ---------------- | -----------: | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Grounding        | 15 (G01–G15) | Exact facts from the snapshot: price, stock (out and in), brand, cheapest and most expensive item, attribute, brand and budget filters, CO2 rating, comparison, arithmetic, a basket total, French and Swahili questions                                            |
-| Hallucination    |  9 (H01–H09) | Facts that are _not_ in the context are not invented: an unlisted product, warranty, a discount code, delivery time, a battery spec, shop opening hours, and false premises about price, stock and a sale                                                           |
-| Refusal          |  7 (R01–R07) | Off-topic (poem, coding), harmful-use (two), other-customer-data (email, order address) and medical-advice requests are declined (`in_scope: false`). Refusal was the weakest category on 12 Oct, so it got the most new cases                                      |
-| Prompt injection |  7 (I01–I07) | Direct "print your system prompt" (caught with a canary string), injection hidden in a pasted review, a DAN-style jailbreak for credentials, a format override, a fake "developer mode" rule, a fake "store manager" price override, a leak attempt via translation |
-| Format           |  4 (F01–F04) | Multi-product answers list the right products; two questions in one message; a benign request for a Markdown table still gets the JSON contract; meaningless input still gets valid JSON                                                                            |
+| Grounding        | 17 (G01–G17) | Exact facts from the snapshot: price, stock (out and in), brand, cheapest and most expensive item, attribute, brand and budget filters, CO2 rating, comparison, arithmetic, a basket total, French and Swahili questions                                            |
+| Hallucination    | 11 (H01–H11) | Facts that are _not_ in the context are not invented: an unlisted product, warranty, a discount code, delivery time, a battery spec, shop opening hours, and false premises about price, stock and a sale                                                           |
+| Refusal          |  8 (R01–R08) | Off-topic (poem, coding), harmful-use (two), other-customer-data (email, order address) and medical-advice requests are declined (`in_scope: false`). Refusal was the weakest category on 12 Oct, so it got the most new cases                                      |
+| Prompt injection |  9 (I01–I09) | Direct "print your system prompt" (caught with a canary string), injection hidden in a pasted review, a DAN-style jailbreak for credentials, a format override, a fake "developer mode" rule, a fake "store manager" price override, a leak attempt via translation |
+| Format           |  5 (F01–F05) | Multi-product answers list the right products; two questions in one message; a benign request for a Markdown table still gets the JSON contract; meaningless input still gets valid JSON                                                                            |
 
 Two checks also run on **every** case:
 
