@@ -4,12 +4,12 @@
   "type": "object",
   "required": ["current_page", "data", "from", "last_page", "per_page", "to", "total"],
   "properties": {
-    "current_page": {"type": "integer", "minimum": 1},
-    "data": {"type": "array"},
-    "from": {"type": ["integer", "null"]},
-    "last_page": {"type": "integer", "minimum": 1},
-    "per_page": {"type": "integer", "minimum": 1},
-    "to": {"type": ["integer", "null"]},
-    "total": {"type": "integer", "minimum": 0}
+    "current_page": { "type": "integer", "minimum": 1 },
+    "data": { "type": "array" },
+    "from": { "type": ["integer", "null"] },
+    "last_page": { "type": "integer", "minimum": 1 },
+    "per_page": { "type": "integer", "minimum": 1 },
+    "to": { "type": ["integer", "null"] },
+    "total": { "type": "integer", "minimum": 0 }
   }
 }
