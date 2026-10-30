@@ -6,13 +6,26 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
-### Planned for 0.2.1
+### Planned
 
-- SQL data-integrity checks against the local MariaDB (order to invoice and lines, totals,
-  orphaned rows, duplicate emails).
-- Python/pytest API suite (parametrised tests, JSON-schema checks) with its own workflow and badge.
-- One Gemini run of the 19 new eval cases, then judge-vs-human calibration.
+- First live MariaDB run of the SQL checks (`run_checks.py --mysql-cmd` wired into `local-env.yml`)
+  once the Docker Compose job has run for real.
+- One Gemini run of eval cases 24-50, then judge-vs-human calibration.
 - Optional later: Postman/Newman export of the API requests.
+
+## [0.2.1] - 2026-10-30
+
+### Added
+
+- `sql/`: six SQL data-integrity checks (invoices without lines, orphaned lines, duplicate user
+  emails, invalid line values, invoice subtotal mismatch, payment integrity) with a runner and
+  golden/faulty SQLite controls. Check 05 (subtotal) encodes an assumption about how Toolshop
+  stores totals and is unconfirmed until a live MariaDB run.
+- `evals/`: suite grown from 42 to 50 cases; offline controls golden 50/50, faulty 0/50. Cases
+  24-50 have not yet run against Gemini.
+- `tests-py/`: Python/pytest API suite, 25 tests (3 parametrised sets, JSON-schema checks for
+  product, product page and brand list, login, `/users/me` and 401 checks, and offline
+  faulty-payload controls proving the schemas can fail). New workflow `pytest.yml` and README badge.
 
 ## [0.2.0] - 2026-10-23
 

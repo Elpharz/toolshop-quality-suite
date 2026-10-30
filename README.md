@@ -3,6 +3,7 @@
 [![CI](https://github.com/Elpharz/toolshop-quality-suite/actions/workflows/ci.yml/badge.svg)](https://github.com/Elpharz/toolshop-quality-suite/actions/workflows/ci.yml)
 ![Playwright](https://img.shields.io/badge/Playwright-1.63-2EAD33?logo=playwright)
 ![TypeScript](https://img.shields.io/badge/TypeScript-strict-3178C6?logo=typescript&logoColor=white)
+[![pytest API suite](https://github.com/Elpharz/toolshop-quality-suite/actions/workflows/pytest.yml/badge.svg)](https://github.com/Elpharz/toolshop-quality-suite/actions/workflows/pytest.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
 **[Latest test report](https://elpharz.github.io/toolshop-quality-suite/)**: the merged API + UI
@@ -163,6 +164,13 @@ suite at 42 cases (grounding, hallucination, refusal, prompt injection, output f
 Gemini, with offline positive/negative controls and Wilson confidence intervals. See
 [`evals/README.md`](evals/README.md). **Moved to v0.2.1:** SQL data-integrity checks and the
 Python/pytest API suite.
+
+**Shipped in v0.2.1:** six SQL data-integrity checks (`sql/`, golden/faulty SQLite controls; the
+live MariaDB run waits for the first real Docker run), the eval suite grown to 50 cases, and a
+Python/pytest API suite in [`tests-py/`](tests-py/) (25 tests: parametrised sorting, price-range
+and search sets, JSON-schema checks on product, product page and brand list, auth and 401 checks,
+plus offline faulty-payload controls for the schemas) with its own `pytest.yml` workflow and badge.
+Run it with `pip install -r tests-py/requirements.txt && pytest tests-py`.
 
 Optional, later (not blocking any release):
 

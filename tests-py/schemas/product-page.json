@@ -1,0 +1,15 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Paginated product list",
+  "type": "object",
+  "required": ["current_page", "data", "from", "last_page", "per_page", "to", "total"],
+  "properties": {
+    "current_page": {"type": "integer", "minimum": 1},
+    "data": {"type": "array"},
+    "from": {"type": ["integer", "null"]},
+    "last_page": {"type": "integer", "minimum": 1},
+    "per_page": {"type": "integer", "minimum": 1},
+    "to": {"type": ["integer", "null"]},
+    "total": {"type": "integer", "minimum": 0}
+  }
+}

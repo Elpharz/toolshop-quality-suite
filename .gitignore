@@ -13,3 +13,6 @@ node_modules/
 
 # Disposable Toolshop environment (upstream Compose file fetched at a pinned commit; never committed)
 /.toolshop/
+__pycache__/
+.pytest_cache/
+pytest-results.xml
