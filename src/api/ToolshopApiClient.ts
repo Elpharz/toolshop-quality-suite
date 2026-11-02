@@ -3,6 +3,7 @@ import type {
   Brand,
   Cart,
   Category,
+  Invoice,
   LoginResponse,
   Paginated,
   Product,
@@ -146,5 +147,27 @@ export class ToolshopApiClient {
 
   async deleteCart(cartId: string): Promise<APIResponse> {
     return this.request.delete(`carts/${cartId}`);
+  }
+
+  // ---- invoices and payment ---------------------------------------------
+  async invoices(page = 1): Promise<Paginated<Invoice>> {
+    return this.json<Paginated<Invoice>>(
+      await this.request.get('invoices', { params: { page }, headers: this.headers() }),
+      200,
+    );
+  }
+
+  rawInvoice(id: string): Promise<APIResponse> {
+    return this.request.get(`invoices/${encodeURIComponent(id)}`, { headers: this.headers() });
+  }
+
+  /** POST /payment/check validates payment details without creating an order. */
+  rawPaymentCheck(
+    paymentMethod: string,
+    paymentDetails: Record<string, string>,
+  ): Promise<APIResponse> {
+    return this.request.post('payment/check', {
+      data: { payment_method: paymentMethod, payment_details: paymentDetails },
+    });
   }
 }

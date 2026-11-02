@@ -6,6 +6,18 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Added (planned for 0.2.2)
+
+- `tests/api/invoices.spec.ts`: read-only invoice checks on the demo customer: every invoice on
+  page 1 has lines and `total` equals the sum of its lines (API twin of SQL check 05), a customer
+  only sees their own invoices, another customer gets 404 for someone else's invoice, and no
+  token gets 401.
+- `tests/api/payment.spec.ts`: `POST /payment/check` validation (valid card 200; bad card and
+  bank transfer without details 422 with field errors). One expected-to-fail test records a
+  finding: the public demo accepted an unknown payment method ("bitcoin") with 200 on 2 Nov 2026.
+- Finding for SQL check 05: on the public demo, `subtotal` was null on all 30 invoices read
+  (pages 1-2), so the check would pass vacuously there; `total` matched the line sum 30/30.
+
 ### Planned
 
 - First live MariaDB run of the SQL checks (`run_checks.py --mysql-cmd` wired into `local-env.yml`)
