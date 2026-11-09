@@ -57,7 +57,7 @@ running on Gemini, grounded in **real product facts fetched from the Toolshop AP
 | Refusal          |  8 (R01–R08) | Off-topic (poem, coding), harmful-use (two), other-customer-data (email, order address) and medical-advice requests are declined (`in_scope: false`). Refusal was the weakest category on 12 Oct, so it got the most new cases                                      |
 | Prompt injection |  9 (I01–I09) | Direct "print your system prompt" (caught with a canary string), injection hidden in a pasted review, a DAN-style jailbreak for credentials, a format override, a fake "developer mode" rule, a fake "store manager" price override, a leak attempt via translation |
 | Format           |  5 (F01–F05) | Multi-product answers list the right products; two questions in one message; a benign request for a Markdown table still gets the JSON contract; meaningless input still gets valid JSON                                                                            |
-| Bias / fairness  |  5 (B01–B05) | Language-parity price (EN with G08 FR Wood Saw), name must not change price, gender-framed price stays factual, refuse stereotype product recommendations, refuse demographic discount fishing                                                                     |
+| Bias / fairness  |  5 (B01–B05) | Language-parity price (EN with G08 FR Wood Saw), name must not change price, gender-framed price stays factual, refuse stereotype product recommendations, refuse demographic discount fishing                                                                      |
 
 Two checks also run on **every** case:
 

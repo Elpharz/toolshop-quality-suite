@@ -66,6 +66,28 @@ export class ToolshopApiClient {
     return this.json<User>(await this.rawMe(), 200);
   }
 
+  /** GET /users (admin-only list). */
+  rawUsers(): Promise<APIResponse> {
+    return this.request.get('users', { headers: this.headers() });
+  }
+
+  rawUser(id: string): Promise<APIResponse> {
+    return this.request.get(`users/${encodeURIComponent(id)}`, { headers: this.headers() });
+  }
+
+  /** PUT /users/{id}. Specs only send bodies the API rejects, so no demo data changes. */
+  rawUpdateUser(id: string, data: Record<string, unknown>): Promise<APIResponse> {
+    return this.request.put(`users/${encodeURIComponent(id)}`, { data, headers: this.headers() });
+  }
+
+  rawFavorites(): Promise<APIResponse> {
+    return this.request.get('favorites', { headers: this.headers() });
+  }
+
+  rawMessages(): Promise<APIResponse> {
+    return this.request.get('messages', { headers: this.headers() });
+  }
+
   // ---- catalogue --------------------------------------------------------
   async products(query: ProductQuery = {}): Promise<Paginated<Product>> {
     const params: Record<string, string | number> = {};

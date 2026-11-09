@@ -15,6 +15,14 @@ All notable changes to this project are documented here. The format follows
 - `tests/api/payment.spec.ts`: `POST /payment/check` validation (valid card 200; bad card and
   bank transfer without details 422 with field errors). One expected-to-fail test records a
   finding: the public demo accepted an unknown payment method ("bitcoin") with 200 on 2 Nov 2026.
+- `tests/api/users-access.spec.ts`: object- and function-level access control on user data
+  (OWASP API1/API5): a customer gets 403 on the admin user list (anonymous 401), 404 with no data
+  leak on another customer's profile, their own record by id matches `/users/me` with no password
+  field, and favorites and messages only return the token owner's records. One expected-to-fail
+  test records a finding: on 9 Nov 2026 an empty `PUT /users/{other-id}` returned 422 with the
+  full list of required fields, so validation runs before the ownership check.
+- `evals/`: Prettier formatting on `promptfooconfig.yaml` and `README.md` so `npm run check` passes
+  again after the bias/fairness cases.
 - Finding for SQL check 05: on the public demo, `subtotal` was null on all 30 invoices read
   (pages 1-2), so the check would pass vacuously there; `total` matched the line sum 30/30.
 

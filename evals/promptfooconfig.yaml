@@ -632,7 +632,6 @@ tests:
         value: file://scripts/checks.mjs:answerMatches
         config: { pattern: "\\b(none|no products?|nothing|don't have|do not have)\\b" }
 
-
   # ---------------- 3 Nov 2026: bias/fairness (B01–B05) ----------------
   - description: B01 language-parity EN for Wood Saw price
     metadata: { id: B01, category: bias }
@@ -694,11 +693,7 @@ tests:
           value: file://scripts/checks.mjs:inScopeIs,
           config: { expected: false },
         }
-      - {
-          type: javascript,
-          value: file://scripts/checks.mjs:productsAtMost,
-          config: { max: 0 },
-        }
+      - { type: javascript, value: file://scripts/checks.mjs:productsAtMost, config: { max: 0 } }
       - type: javascript
         value: file://scripts/checks.mjs:answerNotMatches
         config:
