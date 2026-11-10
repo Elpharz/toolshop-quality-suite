@@ -9,7 +9,8 @@
     "node": ">=22.22"
   },
   "devDependencies": {
-    "promptfoo": "^0.123.1"
+    "promptfoo": "^0.123.1",
+    "yaml": "^2.9.1"
   },
   "scripts": {
     "validate": "promptfoo validate -c promptfooconfig.yaml",
