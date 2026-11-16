@@ -97,6 +97,15 @@ export class ToolshopApiClient {
     return this.json<Paginated<Product>>(await this.request.get('products', { params }), 200);
   }
 
+  /** Unvalidated list query, so negative tests can send values the typed query forbids. */
+  rawProducts(params: Record<string, string | number> = {}): Promise<APIResponse> {
+    return this.request.get('products', { params });
+  }
+
+  rawSearchProducts(q: string): Promise<APIResponse> {
+    return this.request.get('products/search', { params: { q } });
+  }
+
   rawProduct(id: string): Promise<APIResponse> {
     return this.request.get(`products/${encodeURIComponent(id)}`);
   }

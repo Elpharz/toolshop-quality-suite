@@ -21,6 +21,13 @@ All notable changes to this project are documented here. The format follows
   field, and favorites and messages only return the token owner's records. One expected-to-fail
   test records a finding: on 9 Nov 2026 an empty `PUT /users/{other-id}` returned 422 with the
   full list of required fields, so validation runs before the ownership check.
+- `tests/api/catalogue-input.spec.ts`: input handling on the public catalogue (GET only): SQL-style
+  search text returns 0 results, a bare `%` is escaped rather than used as a LIKE wildcard, search
+  is case-insensitive, invalid `page` values (0, -1, abc) fall back to page 1, a page past the end is
+  empty with consistent totals, and a reversed price range returns 0 rather than an error. One
+  expected-to-fail test records a finding: on 16 Nov 2026 `sort=nonexistent,asc` returned
+  500 "Something went wrong", so the sort column is not validated. New client methods
+  `rawProducts` and `rawSearchProducts`.
 - `evals/`: Prettier formatting on `promptfooconfig.yaml` and `README.md` so `npm run check` passes
   again after the bias/fairness cases.
 - Finding for SQL check 05: on the public demo, `subtotal` was null on all 30 invoices read
