@@ -1,6 +1,7 @@
 import { test, expect } from '../../src/fixtures';
 import { ToolshopApiClient } from '../../src/api/ToolshopApiClient';
 import { env } from '../../src/config/env';
+import { loginOrSkip } from '../../src/support/login';
 
 // Access control on user-owned data (OWASP API1 object-level and API5 function-level
 // authorisation). Read-only against the shared demo: the one write call sends a body the API
@@ -18,7 +19,7 @@ test.describe('Users API access control', () => {
     });
     try {
       const other = new ToolshopApiClient(context);
-      await other.login(SECOND_CUSTOMER, SECOND_PASSWORD);
+      await loginOrSkip(other, SECOND_CUSTOMER, SECOND_PASSWORD);
       secondCustomerId = (await other.me()).id;
     } finally {
       await context.dispose();

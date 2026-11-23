@@ -1,6 +1,7 @@
 import { test, expect } from '../../src/fixtures';
 import { ToolshopApiClient } from '../../src/api/ToolshopApiClient';
 import { env } from '../../src/config/env';
+import { loginOrSkip } from '../../src/support/login';
 
 // Read-only checks on the demo customer's existing invoices: nothing is created or changed.
 // The money check is the API-level twin of sql/checks/05 (subtotal mismatch).
@@ -61,7 +62,7 @@ test.describe('Invoices API', () => {
     });
     try {
       const other = new ToolshopApiClient(context);
-      await other.login(SECOND_CUSTOMER, SECOND_PASSWORD);
+      await loginOrSkip(other, SECOND_CUSTOMER, SECOND_PASSWORD);
       const response = await other.rawInvoice(invoiceId);
       expect(response.status()).toBe(404);
       expect(await response.text()).not.toContain(invoiceId);

@@ -28,6 +28,12 @@ All notable changes to this project are documented here. The format follows
   expected-to-fail test records a finding: on 16 Nov 2026 `sort=nonexistent,asc` returned
   500 "Something went wrong", so the sort column is not validated. New client methods
   `rawProducts` and `rawSearchProducts`.
+- Login-dependent specs now skip with a stated reason when the shared public demo account is
+  locked (HTTP 423 "Account locked, too many failed attempts"), instead of failing as a run of red
+  login errors. New helper `src/support/login.ts` (`loginOrSkip`) is used by the `customerToken`
+  fixture, `auth.spec.ts`, `invoices.spec.ts` and `users-access.spec.ts`. Set `STRICT_LOGIN=1`
+  (e.g. against the local Compose environment) to make a 423 fail. Verified on 23 Nov 2026 against
+  a local 423 stub: 13 skipped and 1 passed by default; with `STRICT_LOGIN=1`, 4 failed.
 - `evals/`: Prettier formatting on `promptfooconfig.yaml` and `README.md` so `npm run check` passes
   again after the bias/fairness cases.
 - Finding for SQL check 05: on the public demo, `subtotal` was null on all 30 invoices read

@@ -1,6 +1,7 @@
 import { test as base, expect, Page, request as playwrightRequest } from '@playwright/test';
 import { ToolshopApiClient } from '../api/ToolshopApiClient';
 import { env } from '../config/env';
+import { loginOrSkip } from '../support/login';
 import { AccountPage, CartPage, HomePage, LoginPage, ProductPage } from '../pages';
 
 interface Fixtures {
@@ -52,7 +53,7 @@ export const test = base.extend<Fixtures>({
   },
 
   customerToken: async ({ api }, use) => {
-    const { access_token } = await api.login(env.customer.email, env.customer.password);
+    const { access_token } = await loginOrSkip(api, env.customer.email, env.customer.password);
     await use(access_token);
   },
 
