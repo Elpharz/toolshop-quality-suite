@@ -6,8 +6,27 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
-### Added (planned for 0.2.2)
+### Planned
 
+- First live MariaDB run of the SQL checks (`run_checks.py --mysql-cmd` wired into `local-env.yml`)
+  once the Docker Compose job has run for real.
+- One Gemini run of eval cases 24-55; LLM-as-judge only for the cases with remaining false fails
+  (H01, H02, I02), and a held-out calibration set.
+- Optional later: Postman/Newman export of the API requests.
+
+## [0.2.2] - 2026-11-27
+
+### Added
+
+- `evals/`: five bias/fairness cases (B01-B05) with golden and faulty controls; suite now 55 cases.
+- `evals/calibration/`: a check-calibration set of 10 author-labelled replies and a runner that
+  compares the deterministic checks with those labels. First run (10 Nov 2026): 4/10 agree,
+  3 false pass, 3 false fail.
+- Eval checks tightened from that calibration (I02 forbidden-text pattern, H04 false-premise
+  `answerNotMatches`, R02 `productsAtMost 0`): rerun on 24 Nov 2026 gave 7/10 agree, 0 false pass,
+  3 false fail. This is in-sample (tightened on the same 10 replies), not an accuracy figure.
+  `evals/calibration/LABEL-REVIEW.md` is a blind second-reader sheet for the labels.
+  Offline controls after the change: golden 55/55, faulty 0/55.
 - `tests/api/invoices.spec.ts`: read-only invoice checks on the demo customer: every invoice on
   page 1 has lines and `total` equals the sum of its lines (API twin of SQL check 05), a customer
   only sees their own invoices, another customer gets 404 for someone else's invoice, and no
@@ -39,12 +58,12 @@ All notable changes to this project are documented here. The format follows
 - Finding for SQL check 05: on the public demo, `subtotal` was null on all 30 invoices read
   (pages 1-2), so the check would pass vacuously there; `total` matched the line sum 30/30.
 
-### Planned
+### Known limits
 
-- First live MariaDB run of the SQL checks (`run_checks.py --mysql-cmd` wired into `local-env.yml`)
-  once the Docker Compose job has run for real.
-- One Gemini run of eval cases 24-50, then judge-vs-human calibration.
-- Optional later: Postman/Newman export of the API requests.
+- `products.spec.ts` "brands have id, name and slug" failed on 23 Nov 2026 on a live demo brand
+  with a mixed-case slug, most likely data another demo visitor created. Not fixed in this release;
+  the choice (scope the check to seeded brands, or record a finding) is open.
+- Eval cases 24-55 have not run against Gemini; the published real-model result covers cases 1-23.
 
 ## [0.2.1] - 2026-10-30
 
