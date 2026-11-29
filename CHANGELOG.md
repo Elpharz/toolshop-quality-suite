@@ -6,6 +6,21 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Fixed (v0.2.2 PR #3 checks, 29 Nov 2026)
+
+- `evals/package-lock.json` regenerated with Node 22 / npm 10: `npm ci` failed in CI because the
+  lock file lacked `gcp-metadata@7.0.1` and `google-logging-utils@1.2.0` (nested under mongoose).
+- `llm-evals.yml`: Gemini now also runs on same-repo pull requests into `main` and on pushes to
+  `release/**` (fork PRs get no secret and skip with a notice). Offline controls unchanged.
+- UI sign-in tests skip with a stated reason when the public demo's Cloudflare challenge replaces
+  `/account` (`src/support/cloudflare.ts`, `STRICT_CLOUDFLARE=1` to fail instead). The Compose
+  workflow sets `STRICT_CLOUDFLARE=1`. Listed in `docs/quarantine.md`.
+- Docker Compose env: `web` and `cron` failed with `exec format error` on the amd64 runner because
+  their Docker Hub images are arm64-only, so the API never answered on :8091. The web server is now
+  built locally from upstream's `_docker/web.docker` at the same pinned commit
+  (`scripts/toolshop-compose.override.yml`); `cron` is off by default (`TOOLSHOP_WITH_CRON=1`).
+  Readiness timeout unchanged at 300 s. Not yet run on real Docker.
+
 ### Planned
 
 - First live MariaDB run of the SQL checks (`run_checks.py --mysql-cmd` wired into `local-env.yml`)
