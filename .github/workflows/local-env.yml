@@ -1,7 +1,8 @@
 name: Tests on disposable Toolshop (Docker Compose)
 
 # Runs the suite against a throwaway Toolshop started on the runner from the upstream
-# prebuilt images (Compose file fetched at a pinned commit, see scripts/toolshop-env.sh).
+# prebuilt images, plus a web server built from upstream's build file (Compose and build files
+# fetched at a pinned commit, see scripts/toolshop-env.sh and scripts/toolshop-compose.override.yml).
 # No shared demo, no Cloudflare, a freshly seeded database every run. The public-demo job in
 # ci.yml stays as the fallback.
 on:

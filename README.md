@@ -137,7 +137,9 @@ at the top reflects the whole workflow. Reports are also downloadable under
 `.github/workflows/local-env.yml` runs the API and UI suites on pull requests (and on demand)
 against a throwaway Toolshop started on the runner with Docker Compose: no shared demo, no
 Cloudflare, a freshly seeded database every run. `scripts/toolshop-env.sh` fetches only the
-upstream Compose file at a pinned commit and never copies Toolshop's code into this repo. Locally:
+upstream Compose file and its small `_docker/` build files at a pinned commit, builds the web
+server locally (its Docker Hub image is arm64-only), and never copies Toolshop's code into this
+repo. Locally:
 `scripts/toolshop-env.sh up`, then run the tests with `BASE_URL=http://localhost:4200` and
 `API_URL=http://localhost:8091`, and finish with `scripts/toolshop-env.sh down`. Details and
 verification status: [`docs/local-environment.md`](docs/local-environment.md).

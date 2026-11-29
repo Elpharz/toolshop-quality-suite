@@ -1,0 +1,25 @@
+# Our own Compose override, layered on top of upstream's docker-compose.prod.yml (fetched at the
+# pinned commit by scripts/toolshop-env.sh). Paths below resolve against the upstream checkout
+# (.toolshop/upstream/), because Compose resolves every file relative to the first -f file.
+#
+# Why: testsmith/practice-software-testing-web and -cron are published on Docker Hub for
+# linux/arm64 only (checked 29 Nov 2026), so on amd64 runners both die with
+# "exec format error" and nothing answers on :8091. `platform: linux/amd64` cannot help (there is
+# no amd64 variant). Instead the web server is built locally, for the host's own architecture,
+# from upstream's own build file (_docker/web.docker: nginx:1.23.3-alpine + _docker/vhost.conf)
+# at the same pinned commit. Nothing from upstream is copied into this repo.
+services:
+  web:
+    image: toolshop-local/web:${TOOLSHOP_IMAGE_TAG:-pinned}
+    build:
+      context: ./_docker
+      dockerfile: web.docker
+
+  # The Laravel scheduler. Off by default for test runs: the tests do not need it, and its
+  # schedule includes an hourly `migrate:fresh --seed` in production mode that could wipe data
+  # mid-run. TOOLSHOP_WITH_CRON=1 enables it, built from upstream's _docker/cron/Dockerfile.
+  cron:
+    image: toolshop-local/cron:${TOOLSHOP_IMAGE_TAG:-pinned}
+    build:
+      context: ./_docker/cron
+    profiles: [cron]
