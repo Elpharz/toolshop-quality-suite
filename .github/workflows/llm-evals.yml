@@ -4,10 +4,14 @@ name: LLM evals
 # and so real-model calls (free-tier quota) only run when the evals change, weekly, or on demand.
 on:
   push:
-    # feat/llm-evals is included so the seed can run with the secret before it is merged.
-    branches: [main, feat/llm-evals]
+    # feat/llm-evals is included so the seed can run with the secret before it is merged;
+    # release/** so a release branch gets a real Gemini pass count before its PR is merged.
+    branches: [main, feat/llm-evals, 'release/**']
     paths: ['evals/**', '.github/workflows/llm-evals.yml']
   pull_request:
+    # PRs into main also call Gemini (same-repo PRs only: GitHub withholds secrets from fork
+    # PRs, so those run the offline controls and skip the model with a notice).
+    branches: [main]
     paths: ['evals/**', '.github/workflows/llm-evals.yml']
   schedule:
     - cron: '0 6 * * 1' # Mondays 06:00 UTC = 09:00 EAT
@@ -63,8 +67,13 @@ jobs:
             echo "### Real-model eval skipped: no \`GEMINI_API_KEY\` secret. Offline controls ran; no model was called." >> "$GITHUB_STEP_SUMMARY"
           fi
 
+      # Runs on push, schedule, manual runs and same-repo PRs into main. The head-repo check is
+      # belt and braces: fork PRs get no secret anyway, so the key check above already skips them.
       - name: Real-model eval (Gemini)
-        if: ${{ steps.key.outputs.present == 'true' && github.event_name != 'pull_request' }}
+        if: >-
+          ${{ steps.key.outputs.present == 'true' &&
+          (github.event_name != 'pull_request' ||
+          github.event.pull_request.head.repo.full_name == github.repository) }}
         env:
           EVAL_REPEAT: ${{ github.event.inputs.repeat || '1' }}
         run: npm run eval:gemini

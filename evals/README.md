@@ -130,11 +130,15 @@ npm run context:refresh        # re-fetch the product snapshot (then re-check ex
 
 ## CI
 
-`.github/workflows/llm-evals.yml` runs on pushes to `main` or `feat/llm-evals` that change `evals/`,
-every Monday at 09:00 EAT, or on demand (with a `repeat` input; manual runs and the schedule only
-work once the workflow is on `main`). It always runs the offline controls. The Gemini step runs only when the
-`GEMINI_API_KEY` secret exists (and not on pull requests, to save quota). Otherwise it **skips cleanly**
-with a notice ("Real-model eval skipped") and the job stays green. Results are uploaded as the
+`.github/workflows/llm-evals.yml` runs on pushes to `main`, `feat/llm-evals` or `release/**` and on
+pull requests into `main` that change `evals/` (or the workflow), every Monday at 09:00 EAT, or on
+demand (with a `repeat` input; manual runs and the schedule only work once the workflow is on `main`).
+It always runs the offline controls. The Gemini step runs only when the `GEMINI_API_KEY` secret is
+available: on pushes, the schedule, manual runs and same-repo pull requests, never on fork pull
+requests (GitHub withholds secrets from forks). Otherwise it **skips cleanly** with a notice
+("Real-model eval skipped") and the job stays green. Quota note: pushing to a `release/**` branch
+that also has an open PR into `main` runs Gemini twice (push run and PR run), about 110 calls for
+55 cases. Results are uploaded as the
 `llm-eval-results` artifact.
 
 ## Limitations (say these out loud)
