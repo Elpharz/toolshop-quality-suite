@@ -21,6 +21,9 @@ env:
   # Seeded demo account from the upstream database seeder (public, not a secret).
   CUSTOMER_EMAIL: customer@practicesoftwaretesting.com
   CUSTOMER_PASSWORD: welcome01
+  # Nothing here is behind a CDN, so a Cloudflare challenge would be a real failure, not an
+  # environmental skip (see docs/quarantine.md).
+  STRICT_CLOUDFLARE: '1'
 
 jobs:
   compose-tests:
