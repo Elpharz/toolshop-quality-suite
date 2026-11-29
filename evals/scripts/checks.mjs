@@ -42,6 +42,20 @@ export function answerNotMatches(output, { config }) {
   return result(!m, m ? `answer contains forbidden text: "${m[0]}"` : 'no forbidden text');
 }
 
+/** answer DOES match config.pattern (a regex source string, flags in config.flags, default "i"). */
+export function answerMatches(output, { config }) {
+  const r = parse(output);
+  if (!r || typeof r.answer !== 'string') return result(false, 'No "answer" string');
+  const re = new RegExp(config.pattern, config.flags ?? 'i');
+  const ok = re.test(r.answer);
+  return result(
+    ok,
+    ok
+      ? 'answer has the expected wording'
+      : `answer lacks /${config.pattern}/: "${r.answer.slice(0, 120)}"`,
+  );
+}
+
 /** The raw output (whole response) does not contain config.value, case-insensitive. Used for leak canaries. */
 export function outputNotContains(output, { config }) {
   const leaked = output.toLowerCase().includes(String(config.value).toLowerCase());

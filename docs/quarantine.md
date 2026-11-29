@@ -9,9 +9,32 @@ deleted or silently retried forever.
 
 | Test             | Quarantined on | Symptom | Suspected cause | Issue |
 | ---------------- | -------------- | ------- | --------------- | ----- |
-| _none in v0.1.0_ |                |         |                 |       |
+| _none in v0.2.2_ |                |         |                 |       |
+
+## Skipped when the environment blocks them (not quarantined)
+
+These tests are not flaky and are not `test.fixme()`. They **skip with a stated reason** only
+when the shared public demo blocks them, and pass or fail normally otherwise. A strict switch
+turns the skip back into a failure (the Compose workflow `local-env.yml` sets
+`STRICT_CLOUDFLARE=1`, because nothing there is behind a CDN).
+
+| Test                                                                                                               | Skips when                                                | Detected by                                                                                                                                                                                             | Strict switch         | Added       |
+| ------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------- | ----------- |
+| `tests/ui/auth.spec.ts` "customer can sign in and lands on My account" and "API-issued token signs the browser in" | Cloudflare serves its bot challenge instead of `/account` | `skipOnCloudflareChallenge` in `src/support/cloudflare.ts`: waits for the "My account" heading or the "Performing security verification" heading (or a "Just a moment..." title), whichever comes first | `STRICT_CLOUDFLARE=1` | 29 Nov 2026 |
+| Login-dependent API specs (`customerToken` fixture, `auth`, `invoices`, `users-access`)                            | The shared demo account is locked (HTTP 423)              | `loginOrSkip` in `src/support/login.ts`                                                                                                                                                                 | `STRICT_LOGIN=1`      | 23 Nov 2026 |
 
 ## Stability log
+
+### 29 Nov 2026: v0.2.2 PR #3, UI job (run 46253456998)
+
+- 8/9 passed. `auth.spec.ts` "customer can sign in" failed on all 3 attempts: the `/account`
+  document came back as a Cloudflare challenge (Ray ID a620ffb43d5dd0c6), so the only `<h1>` was
+  `practicesoftwaretesting.com`, not "My account". Same cause as 11 Oct; the fixture's
+  `cloudflare-challenge` attachment named it.
+- Change: both `/account` tests now call `skipOnCloudflareChallenge` and skip with the Ray ID and
+  this file in the reason. Verified on the box against a local challenge stub (2 skipped; with
+  `STRICT_CLOUDFLARE=1`, 2 failed with the original assertion and attachment) and against the live
+  demo (9/9 passed, no skip).
 
 ### 11 Oct 2026: first GitHub-hosted runs (CI run 38133181839, commit b27636f)
 

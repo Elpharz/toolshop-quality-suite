@@ -3,6 +3,7 @@
 [![CI](https://github.com/Elpharz/toolshop-quality-suite/actions/workflows/ci.yml/badge.svg)](https://github.com/Elpharz/toolshop-quality-suite/actions/workflows/ci.yml)
 ![Playwright](https://img.shields.io/badge/Playwright-1.63-2EAD33?logo=playwright)
 ![TypeScript](https://img.shields.io/badge/TypeScript-strict-3178C6?logo=typescript&logoColor=white)
+[![pytest API suite](https://github.com/Elpharz/toolshop-quality-suite/actions/workflows/pytest.yml/badge.svg)](https://github.com/Elpharz/toolshop-quality-suite/actions/workflows/pytest.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
 **[Latest test report](https://elpharz.github.io/toolshop-quality-suite/)**: the merged API + UI
@@ -131,6 +132,18 @@ toolshop-quality-suite/
 at the top reflects the whole workflow. Reports are also downloadable under
 **Actions → CI → Artifacts**.
 
+### Disposable Toolshop environment (v0.2.0)
+
+`.github/workflows/local-env.yml` runs the API and UI suites on pull requests (and on demand)
+against a throwaway Toolshop started on the runner with Docker Compose: no shared demo, no
+Cloudflare, a freshly seeded database every run. `scripts/toolshop-env.sh` fetches only the
+upstream Compose file and its small `_docker/` build files at a pinned commit, builds the web
+server locally (its Docker Hub image is arm64-only), and never copies Toolshop's code into this
+repo. Locally:
+`scripts/toolshop-env.sh up`, then run the tests with `BASE_URL=http://localhost:4200` and
+`API_URL=http://localhost:8091`, and finish with `scripts/toolshop-env.sh down`. Details and
+verification status: [`docs/local-environment.md`](docs/local-environment.md).
+
 ### Flaky-test policy
 
 Locally the suite runs with `retries: 0` so flakiness is visible. In CI, a test that passes only
@@ -145,13 +158,21 @@ Follows the LP-20 three-week build plan. Each release ends with something public
 | Release    | Target      | Scope                                                                                                                                                                                                                                                                                                                                                                  |
 | ---------- | ----------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | **v0.1.0** | 7 Oct 2026  | API-first framework (typed API client, fixtures, page objects): 20 API + 9 UI tests against the public demo; GitHub Actions with separate lint/API/UI jobs, merged HTML report published to GitHub Pages; README badge. ✅                                                                                                                                             |
-| v0.2.0     | 15 Oct 2026 | Toolshop started from **Docker Compose inside CI** (own disposable environment, seeded DB); **SQL data-integrity checks** against MariaDB (orders → invoices, totals, orphans, duplicates); **Python/pytest** API suite with parametrised and JSON-schema tests; second badge.                                                                                         |
+| v0.2.0     | 23 Oct 2026 | Toolshop started from **Docker Compose inside CI** (own disposable environment, seeded DB); **SQL data-integrity checks** against MariaDB (orders → invoices, totals, orphans, duplicates); **Python/pytest** API suite with parametrised and JSON-schema tests; second badge.                                                                                         |
 | v1.0.0     | 22 Oct 2026 | **Allure report on GitHub Pages** (the Playwright HTML report is already published there from v0.1.0); quality gates (sharding, `@smoke` on PRs, nightly `@regression`, flake reporting in the job summary); **Jenkinsfile**; test strategy with numeric exit criteria; model bug reports from the buggy build; light security tests; metrics table from real CI runs. |
 
-**In progress on branch `feat/llm-evals` (v0.2 seed):** a Promptfoo LLM eval suite (grounding,
-hallucination, refusal, prompt injection, output format) targeting Gemini, with offline
-positive/negative controls and Wilson confidence intervals. See [`evals/README.md`](evals/README.md).
-No real-model results yet.
+**Shipped in v0.2.0:** the disposable Docker Compose environment above, and the Promptfoo LLM eval
+suite at 42 cases (grounding, hallucination, refusal, prompt injection, output format) targeting
+Gemini, with offline positive/negative controls and Wilson confidence intervals. See
+[`evals/README.md`](evals/README.md). **Moved to v0.2.1:** SQL data-integrity checks and the
+Python/pytest API suite.
+
+**Shipped in v0.2.1:** six SQL data-integrity checks (`sql/`, golden/faulty SQLite controls; the
+live MariaDB run waits for the first real Docker run), the eval suite grown to 50 cases, and a
+Python/pytest API suite in [`tests-py/`](tests-py/) (25 tests: parametrised sorting, price-range
+and search sets, JSON-schema checks on product, product page and brand list, auth and 401 checks,
+plus offline faulty-payload controls for the schemas) with its own `pytest.yml` workflow and badge.
+Run it with `pip install -r tests-py/requirements.txt && pytest tests-py`.
 
 Optional, later (not blocking any release):
 

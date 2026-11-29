@@ -1,0 +1,23 @@
+name: SQL data-integrity checks (controls)
+
+# Offline self-test of sql/checks/: the golden fixture must pass every check and the faulty
+# fixture must fail every check. Standard-library Python and SQLite only, no database server.
+# The live run against the Compose MariaDB is wired in v0.2.1 once it has run on real Docker.
+on:
+  pull_request:
+    paths: ['sql/**', '.github/workflows/sql-checks.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  controls:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python3 sql/run_checks.py --controls

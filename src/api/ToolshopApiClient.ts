@@ -3,6 +3,7 @@ import type {
   Brand,
   Cart,
   Category,
+  Invoice,
   LoginResponse,
   Paginated,
   Product,
@@ -65,6 +66,28 @@ export class ToolshopApiClient {
     return this.json<User>(await this.rawMe(), 200);
   }
 
+  /** GET /users (admin-only list). */
+  rawUsers(): Promise<APIResponse> {
+    return this.request.get('users', { headers: this.headers() });
+  }
+
+  rawUser(id: string): Promise<APIResponse> {
+    return this.request.get(`users/${encodeURIComponent(id)}`, { headers: this.headers() });
+  }
+
+  /** PUT /users/{id}. Specs only send bodies the API rejects, so no demo data changes. */
+  rawUpdateUser(id: string, data: Record<string, unknown>): Promise<APIResponse> {
+    return this.request.put(`users/${encodeURIComponent(id)}`, { data, headers: this.headers() });
+  }
+
+  rawFavorites(): Promise<APIResponse> {
+    return this.request.get('favorites', { headers: this.headers() });
+  }
+
+  rawMessages(): Promise<APIResponse> {
+    return this.request.get('messages', { headers: this.headers() });
+  }
+
   // ---- catalogue --------------------------------------------------------
   async products(query: ProductQuery = {}): Promise<Paginated<Product>> {
     const params: Record<string, string | number> = {};
@@ -72,6 +95,15 @@ export class ToolshopApiClient {
       if (value !== undefined) params[key] = value as string | number;
     }
     return this.json<Paginated<Product>>(await this.request.get('products', { params }), 200);
+  }
+
+  /** Unvalidated list query, so negative tests can send values the typed query forbids. */
+  rawProducts(params: Record<string, string | number> = {}): Promise<APIResponse> {
+    return this.request.get('products', { params });
+  }
+
+  rawSearchProducts(q: string): Promise<APIResponse> {
+    return this.request.get('products/search', { params: { q } });
   }
 
   rawProduct(id: string): Promise<APIResponse> {
@@ -146,5 +178,27 @@ export class ToolshopApiClient {
 
   async deleteCart(cartId: string): Promise<APIResponse> {
     return this.request.delete(`carts/${cartId}`);
+  }
+
+  // ---- invoices and payment ---------------------------------------------
+  async invoices(page = 1): Promise<Paginated<Invoice>> {
+    return this.json<Paginated<Invoice>>(
+      await this.request.get('invoices', { params: { page }, headers: this.headers() }),
+      200,
+    );
+  }
+
+  rawInvoice(id: string): Promise<APIResponse> {
+    return this.request.get(`invoices/${encodeURIComponent(id)}`, { headers: this.headers() });
+  }
+
+  /** POST /payment/check validates payment details without creating an order. */
+  rawPaymentCheck(
+    paymentMethod: string,
+    paymentDetails: Record<string, string>,
+  ): Promise<APIResponse> {
+    return this.request.post('payment/check', {
+      data: { payment_method: paymentMethod, payment_details: paymentDetails },
+    });
   }
 }

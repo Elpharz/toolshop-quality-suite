@@ -97,3 +97,29 @@ export interface ProductQuery {
   /** e.g. `price,10,20` */
   between?: string;
 }
+
+export interface InvoiceLine {
+  id: string;
+  invoice_id: string;
+  product_id: string;
+  unit_price: number;
+  quantity: number;
+  discount_percentage: number | null;
+  discounted_price: number | null;
+}
+
+export interface Invoice {
+  id: string;
+  user_id: string;
+  invoice_number: string;
+  invoice_date: string;
+  status: string;
+  total: number;
+  subtotal: number | null;
+  additional_discount_percentage: number | null;
+  additional_discount_amount: number | null;
+  invoicelines: InvoiceLine[];
+}
+
+export type PaymentMethod =
+  'bank-transfer' | 'cash-on-delivery' | 'credit-card' | 'buy-now-pay-later' | 'gift-card';
